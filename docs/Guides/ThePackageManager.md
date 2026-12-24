@@ -136,11 +136,61 @@ The meta package, which include zopen, can be upgraded via the `zopen upgrade` c
 ```bash
 > zopen upgrade meta
 ```
-**Note:** If you have an older version of meta (<=0.6.3), you will need to remove the .pinned file from your zopen file system: 
+## Pinning a package version
+
+A package can be pinned to retain its currently active release, for example while
+testing a newer release for compatibility. If the active package has a
+`.pinned` marker, the package manager skips an upgrade of that package. Other
+packages can still be upgraded.
+
+The marker is in the active version directory, which is accessible through the
+path `$ZOPEN_PKGINSTALL/<package>/<package>/.pinned`. The second
+`<package>` is a link to the selected version; the marker does not necessarily
+apply to another version of the same package. The value of
+`ZOPEN_PKGINSTALL` depends on your installation layout.
+
+After sourcing the `zopen-config` file for the intended installation, check the
+current version and whether it is pinned. For example, for the package manager
+itself:
+
 ```bash
-> find $zopen_rootfs -name ".pinned"
-# Use rm to remove .pinned entries.
+zopen info meta
+ls -ld "${ZOPEN_PKGINSTALL}/meta/meta"
+if [ -e "${ZOPEN_PKGINSTALL}/meta/meta/.pinned" ]; then
+  echo "The active meta version is pinned"
+fi
 ```
+
+A pin is just a marker file; to keep the active version of an installed package,
+create it in that package's active directory (you need write access to that
+installation):
+
+```bash
+touch "${ZOPEN_PKGINSTALL}/meta/meta/.pinned"
+```
+
+To permit the package to be upgraded again, first confirm that you want to
+remove the pin. In particular, a development or beta package manager may have
+been deliberately pinned to prevent replacing it with a different release.
+
+```bash
+rm "${ZOPEN_PKGINSTALL}/meta/meta/.pinned"
+zopen upgrade meta
+```
+
+For another package, substitute its installed package name for `meta` in
+both the marker path and the upgrade command.
+
+If a legacy meta release (0.6.3 or earlier) uses a different directory layout,
+locate the markers with
+
+```bash
+find "${ZOPEN_ROOTFS}" -name ".pinned" -print
+```
+
+Inspect the results and remove **only** the marker belonging to the intended
+active meta version. Do not remove every marker or remove a package directory
+to clear a pin. See [Quick Start](QuickStart) for updating a single package.
 
 
 
