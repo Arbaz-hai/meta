@@ -128,19 +128,24 @@ $ zopen init --re-init
 $ . ~/zopen/etc/zopen-config
 ```
 
-Note, for users of meta 0.6.x and earlier, if the upgrade fails because of a pinned message, find the 
-`.pinned` file and remove it.  Afterwards `zopen upgrade meta -y` will
-work.
+If an upgrade reports that a version is pinned, the package manager is
+intentionally keeping that version. For the active meta package, check the
+marker after sourcing the configuration for your installation:
 
-For example:
+```bash
+ls -ld "${ZOPEN_PKGINSTALL}/meta/meta"
+ls -l "${ZOPEN_PKGINSTALL}/meta/meta/.pinned"
+```
 
+A development or beta version may have been pinned to avoid replacing it with
+another release. If you intentionally want to permit an upgrade, remove only
+the pin for the active meta version, then retry:
+
+```bash
+rm "${ZOPEN_PKGINSTALL}/meta/meta/.pinned"
+zopen upgrade meta
 ```
-$ cd ~/zopen
-$ find . -name ".pinned"
-./meta-0.6.2/.pinned
-./usr/local/zopen/meta/meta-dt/.pinned
-$ rm ./usr/local/zopen/meta/meta-dt/.pinned
-# This is a version installed as part of the install process and
-# can be safely removed once installed.
-$ rm -rf ./meta-0.6.2/.pinned
-```
+
+For legacy meta releases (0.6.3 or earlier), use the instructions for locating
+the marker in [Pinning a package version](ThePackageManager#pinning-a-package-version).
+Do not remove markers for other packages or versions.
